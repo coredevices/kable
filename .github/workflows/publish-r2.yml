@@ -1,0 +1,28 @@
+name: Publish to R2
+on:
+  push:
+    tags:
+      - '*-core.*'
+
+# Each publish merges into the bucket's maven-metadata.xml, so they can't overlap.
+concurrency: publish-r2
+
+jobs:
+  publish:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          java-version-file: .sdkmanrc
+      - uses: gradle/actions/setup-gradle@v6
+      - run: brew install rclone
+      - run: scripts/publish-r2.sh '${{ github.ref_name }}'
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          RCLONE_CONFIG_R2_TYPE: s3
+          RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+          RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          RCLONE_CONFIG_R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          RCLONE_CONFIG_R2_NO_CHECK_BUCKET: 'true'
