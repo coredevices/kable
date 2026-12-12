@@ -1,3 +1,6 @@
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.KotlinMultiplatform
+
 plugins {
     alias(libs.plugins.android.bcv.bridge)
     alias(libs.plugins.android.kotlin.multiplatform.library)
@@ -117,5 +120,18 @@ kotlin {
 dokka {
     pluginsConfiguration.html {
         footerMessage.set("(c) JUUL Labs, Inc.")
+    }
+}
+
+mavenPublishing {
+    configure(KotlinMultiplatform(javadocJar = JavadocJar.Empty()))
+}
+
+publishing {
+    repositories {
+        maven {
+            name = "r2"
+            url = uri(rootProject.layout.buildDirectory.dir("r2-repo"))
+        }
     }
 }

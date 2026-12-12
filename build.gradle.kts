@@ -27,7 +27,7 @@ apiValidation {
 }
 
 allprojects {
-    group = "com.juul.kable"
+    group = "io.github.coredevices.kable"
 
     repositories {
         google()
